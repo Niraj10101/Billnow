@@ -1,0 +1,193 @@
+.app-layout,
+.content-area,
+.card,
+.btn,
+.sidebar-nav-btn {
+  transition: all 0.2s ease;
+}
+
+.app-layout {
+  min-height: 100vh;
+  background-color: #f3f4f6;
+}
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 240px;
+  height: 100vh;
+  background-color: #000000;
+  color: #ffffff;
+  padding: 1.25rem 1rem;
+  border-right: 1px solid #2b2b2b;
+}
+
+.sidebar-nav-btn {
+  color: #ffffff;
+  background-color: transparent;
+  border: 1px solid #2f2f2f;
+  border-radius: 0.5rem;
+}
+
+.sidebar-nav-btn:hover,
+.sidebar-nav-btn:focus {
+  color: #ffffff;
+  background-color: #1f1f1f;
+  transform: scale(1.02);
+}
+
+.sidebar-nav-btn.active {
+  color: #ffffff;
+  background-color: #ff6b00;
+  border-color: #ff6b00;
+}
+
+.menu-icon {
+  width: 1.4rem;
+  display: inline-block;
+  text-align: center;
+}
+
+.content-area {
+  margin-left: 240px;
+  width: calc(100% - 240px);
+  background-color: #f3f4f6;
+  min-height: 100vh;
+}
+
+.page-wrapper {
+  margin-top: 1rem;
+  margin-bottom: 1rem;
+  animation: pageFadeIn 0.2s ease;
+}
+
+.page-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #1f1f1f;
+  margin-bottom: 1rem;
+}
+
+.section-title {
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: #2d2d2d;
+}
+
+.card {
+  background-color: #ffffff;
+  border: 1px solid #ececec;
+}
+
+.card:hover.hover-lift {
+  transform: scale(1.02);
+}
+
+.card-body {
+  padding: 1.25rem;
+}
+
+.text-brand {
+  color: #ff6b00;
+}
+
+.border-top-brand {
+  border-top: 3px solid #ff6b00;
+}
+
+.stats-value {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #1f1f1f;
+}
+
+.dashboard-card-body {
+  min-height: 170px;
+  padding: 1.5rem;
+}
+
+.dashboard-card-title {
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+
+.btn-brand {
+  color: #ffffff;
+  background-color: #ff6b00;
+  border-color: #ff6b00;
+}
+
+.btn-brand:hover,
+.btn-brand:focus,
+.btn-brand:active {
+  color: #ffffff;
+  background-color: #e95f00;
+  border-color: #e95f00;
+  transform: scale(1.02);
+}
+
+.btn-outline-dark:hover,
+.btn-outline-dark:focus,
+.btn-danger:hover,
+.btn-danger:focus {
+  transform: scale(1.02);
+}
+
+.badge-brand {
+  background-color: #ff6b00;
+  color: #ffffff;
+}
+
+.table thead th {
+  background-color: #f2f2f2;
+  color: #1f1f1f;
+  font-weight: 600;
+}
+
+.invoice-summary {
+  text-align: right;
+}
+
+.grand-total {
+  color: #ff6b00;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.bill-row-fade {
+  animation: rowFadeIn 0.2s ease;
+}
+
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes rowFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    position: static;
+    width: 100%;
+    height: auto;
+  }
+
+  .content-area {
+    margin-left: 0;
+    width: 100%;
+  }
+}

@@ -1,13 +1,14 @@
 import React from 'react';
 
 function Sidebar({ role, userName, activePage, onNavigate, onLogout }) {
-  const adminPages = ['Dashboard', 'Products', 'Billing', 'Bills'];
+  const adminPages = ['Dashboard', 'Products', 'Billing', 'Bills', 'Reports'];
   const staffPages = ['Dashboard', 'Billing', 'Bills'];
   const pageIcons = {
     Dashboard: '📊',
     Products: '📦',
     Billing: '🧾',
     Bills: '📜',
+    Reports: '📈',
   };
 
   const pages = role === 'Admin' ? adminPages : staffPages;

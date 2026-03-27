@@ -6,6 +6,7 @@ import Dashboard from './pages/Dashboard';
 import Products from './pages/Products';
 import Billing from './pages/Billing';
 import Bills from './pages/Bills';
+import Reports from './pages/Reports';
 
 const defaultCustomerDetails = {
   customerName: '',
@@ -24,6 +25,7 @@ function App() {
   const [products, setProducts] = useState([]);
   const [bills, setBills] = useState([]);
   const [currentInvoice, setCurrentInvoice] = useState(1);
+  const [currentProductSerial, setCurrentProductSerial] = useState(1);
   const [revenue, setRevenue] = useState(0);
 
   // Current billing form and invoice line items
@@ -96,6 +98,7 @@ function App() {
         setProducts(state.products || []);
         setBills(state.bills || []);
         setCurrentInvoice(state.currentInvoice || 1);
+        setCurrentProductSerial(state.currentProductSerial || 1);
         setRevenue(state.revenue || 0);
         setCustomerDetails(state.customerDetails || { ...defaultCustomerDetails });
         setCurrentBillItems(state.currentBillItems || []);
@@ -129,6 +132,7 @@ function App() {
             products,
             bills,
             currentInvoice,
+            currentProductSerial,
             revenue,
             customerDetails,
             currentBillItems,
@@ -146,6 +150,7 @@ function App() {
     products,
     bills,
     currentInvoice,
+    currentProductSerial,
     revenue,
     customerDetails,
     currentBillItems,
@@ -170,6 +175,7 @@ function App() {
     setProducts([]);
     setBills([]);
     setCurrentInvoice(1);
+    setCurrentProductSerial(1);
     setRevenue(0);
     setCustomerDetails({ ...defaultCustomerDetails });
     setCurrentBillItems([]);
@@ -178,12 +184,21 @@ function App() {
   };
 
   const handleAddProduct = (newProductData) => {
+    const serialNumber = `PRD-${String(currentProductSerial).padStart(4, '0')}`;
     const newProduct = {
       id: Date.now(),
+      serialNumber,
       ...newProductData,
     };
 
     setProducts((prevProducts) => [...prevProducts, newProduct]);
+    setCurrentProductSerial((prev) => prev + 1);
+  };
+
+  const handleUpdateProduct = (updatedProduct) => {
+    setProducts((prevProducts) =>
+      prevProducts.map((product) => (product.id === updatedProduct.id ? updatedProduct : product))
+    );
   };
 
   const handleDeleteProduct = (productId) => {
@@ -201,13 +216,24 @@ function App() {
       return { success: false, message: 'Insufficient stock for selected product.' };
     }
 
+    const subtotal = selectedProduct.price * quantity;
+    const gstPercent = selectedProduct.gstPercent || 0;
+    const gstAmount = (subtotal * gstPercent) / 100;
+    const cgst = gstAmount / 2;
+    const sgst = gstAmount / 2;
+    const total = subtotal + gstAmount;
+
     const billLine = {
       lineId: Date.now() + Math.random(),
       productId: selectedProduct.id,
       productName: selectedProduct.productName,
       quantity,
       price: selectedProduct.price,
-      total: selectedProduct.price * quantity,
+      subtotal,
+      gstAmount,
+      cgst,
+      sgst,
+      total,
     };
 
     // Reduce stock immediately when item is added to invoice
@@ -270,23 +296,34 @@ function App() {
       return { success: false, message: 'Please add at least one product to generate bill.' };
     }
 
-    const subtotal = currentBillItems.reduce((sum, item) => sum + item.total, 0);
+    const subtotal = currentBillItems.reduce((sum, item) => sum + item.subtotal, 0);
+    const totalGst = currentBillItems.reduce((sum, item) => sum + item.gstAmount, 0);
+    const totalCgst = currentBillItems.reduce((sum, item) => sum + item.cgst, 0);
+    const totalSgst = currentBillItems.reduce((sum, item) => sum + item.sgst, 0);
+    const grandTotal = currentBillItems.reduce((sum, item) => sum + item.total, 0);
+
     const totalItemsCount = currentBillItems.reduce((sum, item) => sum + item.quantity, 0);
     const invoiceNumber = `INV-${String(currentInvoice).padStart(4, '0')}`;
+
+    const d = new Date();
+    const billingDate = `${String(d.getDate()).padStart(2, '0')}-${String(d.getMonth() + 1).padStart(2, '0')}-${d.getFullYear()}`;
 
     const newBill = {
       id: Date.now(),
       invoiceNumber,
-      billingDate: new Date().toLocaleDateString(),
+      billingDate,
       customerDetails,
       items: currentBillItems,
       subtotal,
-      grandTotal: subtotal,
+      totalGst,
+      totalCgst,
+      totalSgst,
+      grandTotal,
       totalItemsCount,
     };
 
     setBills((prevBills) => [...prevBills, newBill]);
-    setRevenue((prevRevenue) => prevRevenue + subtotal);
+    setRevenue((prevRevenue) => prevRevenue + grandTotal);
 
     // Prepare fresh invoice
     setCurrentInvoice((prevInvoice) => prevInvoice + 1);
@@ -314,6 +351,7 @@ function App() {
         <Products
           products={products}
           onAddProduct={handleAddProduct}
+          onUpdateProduct={handleUpdateProduct}
           onDeleteProduct={handleDeleteProduct}
         />
       );
@@ -337,6 +375,10 @@ function App() {
 
     if (activePage === 'Bills') {
       return <Bills bills={bills} />;
+    }
+
+    if (activePage === 'Reports' && role === 'Admin') {
+      return <Reports bills={bills} />;
     }
 
     return (

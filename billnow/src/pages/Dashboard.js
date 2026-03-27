@@ -1,7 +1,14 @@
 import React from 'react';
 
 function Dashboard({ role, products, bills, revenue, onNavigate }) {
-  const currentDate = new Date().toLocaleDateString();
+  const formatDate = (date) => {
+    const d = new Date(date);
+    const day = String(d.getDate()).padStart(2, '0');
+    const month = String(d.getMonth() + 1).padStart(2, '0');
+    const year = d.getFullYear();
+    return `${day}-${month}-${year}`;
+  };
+  const currentDate = formatDate(new Date());
   const recentOrders = [...bills].slice(-5).reverse();
   const featureCards = [
     {
@@ -31,6 +38,8 @@ function Dashboard({ role, products, bills, revenue, onNavigate }) {
     0
   );
 
+  const lowStockItems = products.filter(p => p.availableQuantity <= 10);
+
   const cards = [
     { title: 'Total Products Available', value: products.length, icon: '📦' },
     { title: 'Total Stock Quantity', value: totalStockQuantity, icon: '🧮' },
@@ -56,6 +65,35 @@ function Dashboard({ role, products, bills, revenue, onNavigate }) {
           </p>
         </div>
       </div>
+
+      {lowStockItems.length > 0 && (
+        <div className="card shadow-sm mb-4 border-danger border-2">
+          <div className="card-body">
+            <h5 className="section-title text-danger mb-3">⚠️ Low Stock Alerts ({lowStockItems.length})</h5>
+            <div className="table-responsive">
+              <table className="table table-sm table-striped mb-0">
+                <thead>
+                  <tr>
+                    <th>Serial No</th>
+                    <th>Product Name</th>
+                    <th>Available Quantity</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {lowStockItems.map(item => (
+                    <tr key={item.id}>
+                      <td className="fw-semibold">{item.serialNumber}</td>
+                      <td>{item.productName}</td>
+                      <td className="text-danger fw-bold">{item.availableQuantity}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <small className="text-muted mt-2 d-block">These products have 10 or fewer items in stock. Please restock soon.</small>
+          </div>
+        </div>
+      )}
 
       <div className="card shadow-sm mb-4">
         <div className="card-body">

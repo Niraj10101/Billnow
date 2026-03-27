@@ -7,6 +7,10 @@ const billItemSchema = new mongoose.Schema(
     productName: String,
     quantity: Number,
     price: Number,
+    subtotal: Number,
+    gstAmount: Number,
+    cgst: Number,
+    sgst: Number,
     total: Number,
   },
   { _id: false }
@@ -15,9 +19,11 @@ const billItemSchema = new mongoose.Schema(
 const productSchema = new mongoose.Schema(
   {
     id: Number,
+    serialNumber: String,
     productName: String,
     price: Number,
     availableQuantity: Number,
+    gstPercent: Number,
   },
   { _id: false }
 );
@@ -30,9 +36,14 @@ const billSchema = new mongoose.Schema(
     customerDetails: {
       customerName: String,
       phoneNumber: String,
+      state: String,
+      city: String,
     },
     items: [billItemSchema],
     subtotal: Number,
+    totalGst: Number,
+    totalCgst: Number,
+    totalSgst: Number,
     grandTotal: Number,
     totalItemsCount: Number,
   },
@@ -67,6 +78,10 @@ const appStateSchema = new mongoose.Schema(
       type: Number,
       default: 1,
     },
+    currentProductSerial: {
+      type: Number,
+      default: 1,
+    },
     revenue: {
       type: Number,
       default: 0,
@@ -77,6 +92,14 @@ const appStateSchema = new mongoose.Schema(
         default: '',
       },
       phoneNumber: {
+        type: String,
+        default: '',
+      },
+      state: {
+        type: String,
+        default: '',
+      },
+      city: {
         type: String,
         default: '',
       },
